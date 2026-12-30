@@ -1348,11 +1348,15 @@ class TtsManager {
   }) async {
     if (_activeSession?.id != session.id) return;
 
+    final parts = speech.streamingSpeechParts(
+      accumulatedText,
+      splitOn: _config.splitOn,
+    );
     final advance = advanceStreamingChunks(
-      chunks: splitTextForSpeech(accumulatedText),
+      chunks: parts.chunks,
       fedChunkCount: _streamingFedChunkCount,
       spokenText: _streamingSpokenText,
-      finalized: finalized,
+      finalized: finalized || parts.trailingComplete,
     );
     // Move the cursor before awaiting: a concurrent feed must not re-enqueue
     // the chunks this call is still handing to playback.
